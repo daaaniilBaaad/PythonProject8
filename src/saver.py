@@ -11,12 +11,12 @@ def create_db(params: dict, db_name: str) -> None:
         conn.autocommit = True
 
         with conn.cursor() as cur:
-            cur.execute(f'DROP DATABASE IF EXISTS {db_name}')
-            cur.execute(f'CREATE DATABASE {db_name}')
+            cur.execute(f"DROP DATABASE IF EXISTS {db_name}")
+            cur.execute(f"CREATE DATABASE {db_name}")
         print(f'База данных "{db_name}" создана.')
 
     except psycopg2.Error as e:
-        print(f'Ошибка при создании базы данных: {e}')
+        print(f"Ошибка при создании базы данных: {e}")
         raise
 
     finally:
@@ -58,7 +58,7 @@ def create_tables(conn) -> None:
 
     except psycopg2.Error as e:
         conn.rollback()
-        print(f'Ошибка при создании таблиц: {e}')
+        print(f"Ошибка при создании таблиц: {e}")
         raise
 
 
@@ -73,18 +73,22 @@ def save_employer_to_db(conn, employer: Dict) -> None:
                 ON CONFLICT (employer_id) DO NOTHING
             """,
                 (
-                    employer['id'],
-                    employer['name'],
-                    ', '.join([ind['name'] for ind in employer.get('industries', [])]),
-                    employer['alternate_url']
+                    employer["id"],
+                    employer["name"],
+                    ", ".join([ind["name"] for ind in employer.get("industries", [])]),
+                    employer["alternate_url"],
                 ),
             )
         conn.commit()
-        print(f"Работодатель '{employer['name']}' сохранен в базу данных > 'employers'.")
+        print(
+            f"Работодатель '{employer['name']}' сохранен в базу данных > 'employers'."
+        )
 
     except psycopg2.Error as e:
         conn.rollback()
-        print(f'Ошибка при сохранении работодателя {employer.get("name")} в базу данных: {e}')
+        print(
+            f'Ошибка при сохранении работодателя {employer.get("name")} в базу данных: {e}'
+        )
         raise
 
 
@@ -94,27 +98,29 @@ def save_vacancies_to_db(conn, vacancies: List[Dict], employer_id: str) -> None:
         with conn.cursor() as cur:
             for vacancy in vacancies:
                 # employer_name = vacancy.get('employer', {}).get('name')
-                employer_name = vacancy.get('employer', {}).get('name', 'Неизвестно')
-                salary = vacancy.get('salary')
-                salary_from = salary.get('from') if salary else None
-                salary_to = salary.get('to') if salary else None
-                currency = salary.get('currency') if salary else None
+                employer_name = vacancy.get("employer", {}).get("name", "Неизвестно")
+                salary = vacancy.get("salary")
+                salary_from = salary.get("from") if salary else None
+                salary_to = salary.get("to") if salary else None
+                currency = salary.get("currency") if salary else None
 
                 cur.execute(
                     """
-                    INSERT INTO vacancies (vacancy_id, employer_id, title, description, salary_from, salary_to, currency, url)
+                    INSERT INTO vacancies (
+                        vacancy_id, employer_id, title, description, salary_from, salary_to, currency, url
+                    )
                     VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                     ON CONFLICT (vacancy_id) DO NOTHING
                     """,
                     (
-                        vacancy['id'],
+                        vacancy["id"],
                         employer_id,
-                        vacancy['name'],
-                        vacancy.get('description', ''),
+                        vacancy["name"],
+                        vacancy.get("description", ""),
                         salary_from,
                         salary_to,
                         currency,
-                        vacancy['alternate_url'],
+                        vacancy["alternate_url"],
                     ),
                 )
         conn.commit()
@@ -124,6 +130,5 @@ def save_vacancies_to_db(conn, vacancies: List[Dict], employer_id: str) -> None:
 
     except psycopg2.Error as e:
         conn.rollback()
-        print(f'Ошибка при сохранении вакансий в базу данных: {e}')
+        print(f"Ошибка при сохранении вакансий в базу данных: {e}")
         raise
-    

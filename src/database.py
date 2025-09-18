@@ -111,6 +111,6 @@ class Database:
                 WHERE LOWER(vacancies.title) LIKE LOWER(%s)
                 ORDER BY company_name, vacancy_title
             """,
-                (f'%{keyword}%',),
+                (f"%{keyword}%",),
             )
             return cur.fetchall()
